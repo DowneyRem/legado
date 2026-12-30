@@ -32,9 +32,7 @@ object DefaultData {
                 if (LocalConfig.needUpTxtTocRule) {
                     importDefaultTocRules()
                 }
-                if (LocalConfig.needUpRssSources) {
-                    importDefaultRssSources()
-                }
+                importDefaultRssSources()
                 if (LocalConfig.needUpDictRule) {
                     importDefaultDictRules()
                 }
