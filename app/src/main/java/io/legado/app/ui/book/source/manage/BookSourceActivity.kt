@@ -196,6 +196,7 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
             }
 
             R.id.menu_import_onLine -> showImportDialog()
+            R.id.menu_import_default -> viewModel.importDefault()
 
             R.id.menu_sort_desc -> {
                 sortAscending = !sortAscending
