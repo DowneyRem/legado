@@ -158,6 +158,20 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '25'
+      - name: Fetch default sources
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          PIXIV_RAW="https://raw.githubusercontent.com/DowneyRem/PixivSource/refs/heads/main"
+          DEFAULT_DATA="$GITHUB_WORKSPACE/app/src/main/assets/defaultData"
+          BOOK_DEST="$DEFAULT_DATA/bookSources.json"
+
+          echo "从 PixivSource main 拉取 pixiv.json / linpx.json，覆盖 bookSources.json"
+          curl -fL "$PIXIV_RAW/pixiv.json" -o "$TMP/pixiv.json"
+          curl -fL "$PIXIV_RAW/linpx.json" -o "$TMP/linpx.json"
+          jq -s 'add' "$TMP/pixiv.json" "$TMP/linpx.json" > "$BOOK_DEST"
+          echo "已合并 $(jq 'length' "$BOOK_DEST") 条书源并覆盖 bookSources.json"
+
       - name: Clear 18PlusList.txt
         run: |
           echo "清空18PlusList.txt"
