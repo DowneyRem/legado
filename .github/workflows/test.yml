@@ -165,12 +165,19 @@ jobs:
           PIXIV_RAW="https://raw.githubusercontent.com/DowneyRem/PixivSource/refs/heads/main"
           DEFAULT_DATA="$GITHUB_WORKSPACE/app/src/main/assets/defaultData"
           BOOK_DEST="$DEFAULT_DATA/bookSources.json"
+          RSS_DEST="$DEFAULT_DATA/rssSources.json"
 
           echo "从 PixivSource main 拉取 pixiv.json / linpx.json，覆盖 bookSources.json"
           curl -fL "$PIXIV_RAW/pixiv.json" -o "$TMP/pixiv.json"
           curl -fL "$PIXIV_RAW/linpx.json" -o "$TMP/linpx.json"
           jq -s 'add' "$TMP/pixiv.json" "$TMP/linpx.json" > "$BOOK_DEST"
           echo "已合并 $(jq 'length' "$BOOK_DEST") 条书源并覆盖 bookSources.json"
+
+          echo "从 PixivSource main 拉取 btsrk.json，合并进 rssSources.json"
+          curl -fL "$PIXIV_RAW/btsrk.json" -o "$TMP/btsrk.json"
+          jq -s 'add' "$RSS_DEST" "$TMP/btsrk.json" > "$TMP/rssMerged.json"
+          mv "$TMP/rssMerged.json" "$RSS_DEST"
+          echo "已合并订阅源，共 $(jq 'length' "$RSS_DEST") 条"
 
       - name: Clear 18PlusList.txt
         run: |
