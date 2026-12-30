@@ -7,6 +7,7 @@ import io.legado.app.data.entities.DictRule
 import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.RssSource
+import io.legado.app.data.entities.RuleSub
 import io.legado.app.data.entities.TxtTocRule
 import io.legado.app.help.source.SourceHelp
 import io.legado.app.help.config.LocalConfig
@@ -37,6 +38,7 @@ object DefaultData {
                     importDefaultDictRules()
                 }
                 importDefaultBookSources()
+                importDefaultRuleSubs()
             }.onError {
                 it.printOnDebug()
             }
@@ -95,6 +97,14 @@ object DefaultData {
         GSON.fromJsonArray<BookSource>(json).getOrNull() ?: emptyList()
     }
 
+    val ruleSubs: List<RuleSub> by lazy {
+        val json = String(
+            appCtx.assets.open("defaultData${File.separator}sourceSub.json")
+                .readBytes()
+        )
+        GSON.fromJsonArray<RuleSub>(json).getOrNull() ?: emptyList()
+    }
+
     val coverRule: BookCover.CoverRule by lazy {
         val json = String(
             appCtx.assets.open("defaultData${File.separator}coverRule.json")
@@ -144,6 +154,31 @@ object DefaultData {
         }
         if (builtIns.isEmpty()) return
         SourceHelp.insertBookSource(*builtIns.toTypedArray())
+    }
+
+    fun importDefaultRuleSubs() {
+        if (ruleSubs.isEmpty()) return
+        val now = System.currentTimeMillis()
+        ruleSubs.forEachIndexed { index, sub ->
+            val existing = appDb.ruleSubDao.findByUrl(sub.url)
+            if (existing != null) {
+                appDb.ruleSubDao.update(
+                    existing.copy(
+                        name = sub.name,
+                        type = sub.type,
+                        autoUpdate = sub.autoUpdate,
+                        silentUpdate = sub.silentUpdate,
+                        updateInterval = sub.updateInterval,
+                        customOrder = sub.customOrder,
+                        js = sub.js,
+                        showRule = sub.showRule,
+                        sourceUrl = sub.sourceUrl
+                    )
+                )
+            } else {
+                appDb.ruleSubDao.insert(sub.copy(id = now + index))
+            }
+        }
     }
 
 }
