@@ -166,6 +166,7 @@ jobs:
           DEFAULT_DATA="$GITHUB_WORKSPACE/app/src/main/assets/defaultData"
           BOOK_DEST="$DEFAULT_DATA/bookSources.json"
           RSS_DEST="$DEFAULT_DATA/rssSources.json"
+          SUB_DEST="$DEFAULT_DATA/sourceSub.json"
 
           echo "从 PixivSource main 拉取 pixiv.json / linpx.json，覆盖 bookSources.json"
           curl -fL "$PIXIV_RAW/pixiv.json" -o "$TMP/pixiv.json"
@@ -178,6 +179,10 @@ jobs:
           jq -s 'add' "$RSS_DEST" "$TMP/btsrk.json" > "$TMP/rssMerged.json"
           mv "$TMP/rssMerged.json" "$RSS_DEST"
           echo "已合并订阅源，共 $(jq 'length' "$RSS_DEST") 条"
+
+          echo "从 PixivSource main 拉取 sourceSub.json"
+          curl -fL "$PIXIV_RAW/sourceSub.json" -o "$SUB_DEST"
+          echo "已写入 sourceSub.json，共 $(jq 'length' "$SUB_DEST") 条规则订阅"
 
       - name: Clear 18PlusList.txt
         run: |
