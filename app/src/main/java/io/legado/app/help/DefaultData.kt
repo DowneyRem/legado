@@ -38,9 +38,7 @@ object DefaultData {
                 if (LocalConfig.needUpDictRule) {
                     importDefaultDictRules()
                 }
-                if (LocalConfig.needUpBookSources) {
-                    importDefaultBookSources()
-                }
+                importDefaultBookSources()
             }.onError {
                 it.printOnDebug()
             }
